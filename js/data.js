@@ -1,0 +1,384 @@
+/**
+ * data.js
+ * -----------------------------------------------------------------------
+ * All first-aid content lives here as plain data, kept separate from the
+ * app logic in app.js. This makes two things easy later:
+ *   1. Adding a new emergency card = adding one object to CATEGORIES.
+ *   2. Adding a new language = filling in another key next to `en`
+ *      (see the LANG_NOTE at the bottom of this file — please read it
+ *      before adding a language for real-world use).
+ *
+ * Content is a plain-language paraphrase of standard first-aid practice
+ * (the same core steps taught by Red Cross / St John / NDMA-style basic
+ * first aid manuals), written for quick scanning under stress rather
+ * than as a medical text. It is NOT a substitute for certified first-aid
+ * training or professional medical care.
+ * -----------------------------------------------------------------------
+ */
+
+// India-wide single emergency number. Change/extend per-state if needed.
+const EMERGENCY_NUMBER = '108';
+
+const CATEGORIES = [
+  {
+    id: 'unresponsive',
+    critical: true,
+    icon: 'heart-pulse',
+    label: {
+      en: 'Not breathing / unresponsive'
+    },
+    subtitle: {
+      en: "Won't wake up, chest not moving"
+    },
+    signs: {
+      en: [
+        'Does not respond to your voice, a shoulder tap, or a shake',
+        'Not breathing, or only making occasional gasps',
+        'No normal movement'
+      ]
+    },
+    steps: {
+      en: [
+        'Make sure the area is safe, then tap their shoulders firmly and shout — check if they respond.',
+        `Call ${EMERGENCY_NUMBER} now, or point at one specific bystander and tell them to call while you continue.`,
+        'Tilt their head back and lift the chin to open the airway, then look, listen and feel for breathing for up to 10 seconds.',
+        'If they are not breathing normally, kneel beside their chest and start compressions: push hard and fast in the centre of the chest, about 5 cm deep, at roughly 100–120 pushes per minute.',
+        'If you are trained and willing, give 2 rescue breaths after every 30 compressions. If not, keep doing compressions only, without stopping.',
+        'Keep going in cycles of 30 compressions to 2 breaths (or continuous compressions) until the person wakes up, help arrives and takes over, or you are physically unable to continue.'
+      ]
+    },
+    doNot: {
+      en: [
+        "Don't stop to repeatedly search for a pulse — focus on breathing and responsiveness instead",
+        "Don't stop compressions because you're worried about hurting them — broken ribs heal, but the brain cannot go long without blood flow",
+        "Don't give up early — keep going until help arrives or they clearly recover"
+      ]
+    }
+  },
+  {
+    id: 'choking',
+    critical: true,
+    icon: 'airway',
+    label: { en: 'Choking' },
+    subtitle: { en: "Can't breathe, speak, or cough" },
+    signs: {
+      en: [
+        'Clutching the throat with one or both hands',
+        'Cannot speak, cry, or cough properly',
+        'Face turning red, then blue; panic in their eyes'
+      ]
+    },
+    steps: {
+      en: [
+        'Ask them clearly: "Are you choking?" If they can cough hard or speak, encourage them to keep coughing — do not interfere yet.',
+        `If they cannot breathe, speak, or cough at all, call ${EMERGENCY_NUMBER} or have someone else call immediately.`,
+        'Stand slightly behind and to the side, support their chest with one hand, and give up to 5 firm, sharp blows between the shoulder blades with the heel of your other hand.',
+        'If that has not cleared it, stand behind them, make a fist just above their belly button, grasp it with your other hand, and give up to 5 quick inward-and-upward thrusts (abdominal thrusts).',
+        'Keep alternating 5 back blows and 5 abdominal thrusts until the object comes out, or the person stops responding.',
+        'If they become unresponsive: lower them to the ground carefully and begin CPR — before rescue breaths, glance in the mouth and remove any object you can actually see.'
+      ]
+    },
+    doNot: {
+      en: [
+        "Don't use abdominal thrusts on infants, or on visibly pregnant people — use chest thrusts instead (see Infant choking notes below)",
+        "Don't sweep a finger blindly through the mouth if you can't actually see an object — you can push it deeper",
+        "Don't slap the back of a choking infant the same way as an adult — support them face-down along your forearm instead"
+      ]
+    },
+    extra: {
+      en: {
+        heading: 'For a choking infant (under 1 year)',
+        text: 'Lay the infant face-down along your forearm, supporting the head, with the body angled downward. Give up to 5 firm back blows between the shoulder blades with the heel of your hand. If that doesn\'t work, turn the infant face-up (still supported on your arm) and give up to 5 chest thrusts with two fingers on the breastbone, just below the nipple line. Alternate the two. If the infant stops responding, begin infant CPR.'
+      }
+    }
+  },
+  {
+    id: 'bleeding',
+    critical: true,
+    icon: 'droplet',
+    label: { en: 'Severe bleeding' },
+    subtitle: { en: 'Heavy or spurting blood loss' },
+    signs: {
+      en: [
+        'Blood flowing steadily or spurting from a wound',
+        'Clothing or dressings soaked through with blood',
+        'Skin turning pale, cold or clammy; person feels faint or confused (signs of shock)'
+      ]
+    },
+    steps: {
+      en: [
+        `Call ${EMERGENCY_NUMBER}, or have someone call, as soon as you can.`,
+        'If you have gloves, put them on. Expose the wound by moving or cutting clothing away.',
+        'Press down firmly on the wound with a clean cloth, dressing, or even your bare hand if nothing else is available.',
+        'If blood soaks through, add more layers on top — do not remove the first layer, as this restarts the bleeding.',
+        'Raise the injured area above the level of the heart if you can do so without causing more pain or injury.',
+        'Once the bleeding is under control, bandage it firmly enough to maintain pressure, but not so tight that fingers/toes beyond it turn blue or numb.',
+        'Keep the person lying down, warm, and talking to you. Watch closely for signs of shock (pale, clammy, rapid weak pulse, confusion) until help arrives.'
+      ]
+    },
+    doNot: {
+      en: [
+        "Don't remove any object that is embedded in the wound — pack dressings firmly around it instead and press either side of it",
+        "Don't use a tourniquet unless the bleeding is life-threatening, on a limb, and direct pressure has clearly failed — if you do, note the exact time it went on and tell emergency responders",
+        "Don't give the person anything to eat or drink"
+      ]
+    }
+  },
+  {
+    id: 'burns',
+    critical: false,
+    icon: 'flame',
+    label: { en: 'Burns' },
+    subtitle: { en: 'Heat, chemical, or scald injury' },
+    signs: {
+      en: [
+        'Reddened skin (first degree)',
+        'Blistering (second degree)',
+        'White, leathery, or charred skin — sometimes with little pain because nerves are damaged (third degree, most serious)'
+      ]
+    },
+    steps: {
+      en: [
+        'Stop the burning: move the person away from the heat source, or remove smouldering clothing. Do not pull off anything that is stuck to the skin.',
+        'Cool the burn under cool (not ice-cold) running water for a full 20 minutes.',
+        'Gently remove rings, watches, or tight clothing near the burn before it starts to swell.',
+        'Cover loosely with cling film, or a clean, non-fluffy cloth, laid over the burn rather than wrapped tightly.',
+        `For large burns, deep burns, burns on the face, hands, or genitals, or any burn on a child, treat for shock (lay them down, keep them warm) and get emergency medical help — call ${EMERGENCY_NUMBER}.`
+      ]
+    },
+    doNot: {
+      en: [
+        "Don't apply ice, butter, oil, toothpaste or any home remedy to a burn",
+        "Don't burst any blisters that form",
+        "Don't use fluffy cotton wool directly against a burn — fibres will stick to it"
+      ]
+    }
+  },
+  {
+    id: 'fracture',
+    critical: false,
+    icon: 'bone',
+    label: { en: 'Broken bone' },
+    subtitle: { en: 'Suspected fracture or dislocation' },
+    signs: {
+      en: [
+        'Pain, swelling, or an odd shape at the injury site',
+        'Unable to move or put weight on the area',
+        'The person heard or felt the bone break',
+        'In an open fracture, bone may be visible through the skin'
+      ]
+    },
+    steps: {
+      en: [
+        'Keep the person still and encourage them not to move the injured part.',
+        'If there is bleeding, control it first with firm pressure around — not directly on — any visible bone.',
+        'Support the limb gently in the position you found it. If help will be delayed, immobilise it with padded splints made from whatever is at hand (a rolled magazine, a board, thick cardboard) tied above and below the injury.',
+        "Before and after splinting, check the fingers or toes beyond the injury for warmth, colour, and feeling — this tells you if a splint is too tight.",
+        'A cold pack wrapped in cloth (never applied directly to skin) can ease pain and swelling for a closed fracture.',
+        `Get the person to medical care. Call ${EMERGENCY_NUMBER} directly, without moving them, if you suspect an injury to the neck, back, hip, or thigh bone.`
+      ]
+    },
+    doNot: {
+      en: [
+        "Don't try to push a bone back into place or straighten a badly deformed limb",
+        "Don't let the person eat or drink, in case they need surgery",
+        "Don't move someone with a suspected neck, back, or hip injury unless they are in immediate danger where they are"
+      ]
+    }
+  },
+  {
+    id: 'snakebite',
+    critical: true,
+    icon: 'snake',
+    label: { en: 'Snake bite' },
+    subtitle: { en: 'Bitten by a snake' },
+    signs: {
+      en: [
+        'One or two puncture marks, local pain, swelling or bruising',
+        'Possible nausea, vomiting, blurred vision, or difficulty breathing/swallowing if venom has spread',
+        'Not all bites inject venom, but every snake bite needs medical assessment'
+      ]
+    },
+    steps: {
+      en: [
+        'Keep the person as calm and still as possible — moving speeds up how fast venom spreads through the body.',
+        'Remove rings, watches, or tight clothing near the bite before swelling starts.',
+        'Wrap the bitten limb firmly with a bandage, the way you would for a sprain, starting at the fingers/toes and winding upward, then splint it so it cannot move.',
+        'Keep the bitten limb lower than the level of the heart, and keep the person still.',
+        `Get to a hospital immediately — call ${EMERGENCY_NUMBER}. If it is safe to do so from a distance, note the snake's colour and pattern to describe to responders, but never chase or handle it.`
+      ]
+    },
+    doNot: {
+      en: [
+        "Don't cut the wound or try to suck out the venom",
+        "Don't apply ice or a tight tourniquet",
+        "Don't give the person food, alcohol, or caffeine"
+      ]
+    }
+  },
+  {
+    id: 'sting',
+    critical: false,
+    icon: 'bug',
+    label: { en: 'Insect bite or sting' },
+    subtitle: { en: 'Bee, wasp, ant, tick, or similar' },
+    signs: {
+      en: [
+        'A painful, red, swollen spot, sometimes with a visible stinger or tick',
+        'Warning signs of a severe allergic reaction: swelling of the face, lips or tongue, difficulty breathing, widespread rash, dizziness or fainting'
+      ]
+    },
+    steps: {
+      en: [
+        'If a stinger is visible, scrape it out sideways with a card or fingernail — do not squeeze it, which can push more venom in.',
+        'For an attached tick, grip it close to the skin with fine tweezers and pull straight out slowly and steadily, then clean the area.',
+        'Wash the area with soap and water, then apply a cold pack to reduce pain and swelling.',
+        `Watch closely for the next hour for any sign of a severe allergic reaction. If breathing becomes difficult, or the face/tongue swells, call ${EMERGENCY_NUMBER} immediately — this can become life-threatening within minutes.`
+      ]
+    },
+    doNot: {
+      en: [
+        "Don't ignore trouble breathing, facial swelling, or dizziness after a sting — treat it as a medical emergency",
+        "Don't scratch the area, as it increases the risk of infection"
+      ]
+    }
+  },
+  {
+    id: 'poisoning',
+    critical: true,
+    icon: 'skull',
+    label: { en: 'Poisoning' },
+    subtitle: { en: 'Swallowed, inhaled, or absorbed poison' },
+    signs: {
+      en: [
+        'Nausea, vomiting, or abdominal pain',
+        'Confusion, drowsiness, or difficulty breathing',
+        'Burns or stains around the mouth, unusual breath odour',
+        'An open container of medicine, chemical, or plant material nearby'
+      ]
+    },
+    steps: {
+      en: [
+        "Check the area is safe before you approach — don't put yourself at risk from fumes or spilled chemicals.",
+        'Try to work out what was taken, roughly how much, and when. Keep any container or packaging to show responders.',
+        `Call ${EMERGENCY_NUMBER} or a poison helpline right away and describe what happened.`,
+        'If the person is unresponsive but breathing normally, place them on their side (recovery position) so they cannot choke if they vomit.',
+        'If they are not breathing, start CPR.',
+        'Only give sips of water or milk, or try to make them vomit, if emergency responders specifically tell you to on the call.'
+      ]
+    },
+    doNot: {
+      en: [
+        "Don't make the person vomit unless you are told to by emergency services — some poisons cause more damage coming back up",
+        "Don't give anything by mouth to someone who is drowsy or unresponsive"
+      ]
+    }
+  },
+  {
+    id: 'drowning',
+    critical: true,
+    icon: 'waves',
+    label: { en: 'Drowning' },
+    subtitle: { en: 'Pulled from water, not breathing normally' },
+    signs: {
+      en: [
+        'Found submerged or struggling in water',
+        'Coughing, gasping, or not breathing after rescue',
+        'May appear alert at first but deteriorate afterward'
+      ]
+    },
+    steps: {
+      en: [
+        "Only go into the water yourself if it's safe — reach with a pole, throw a rope or something that floats, rather than swimming out, wherever possible.",
+        'Once out of the water, check if they are responsive and breathing normally.',
+        'If they are not breathing, start CPR immediately — this comes before trying to drain water from the lungs.',
+        'If they are breathing, place them on their side in the recovery position in case they vomit water.',
+        'Remove wet clothing and cover them with something warm and dry to prevent hypothermia.',
+        `Call ${EMERGENCY_NUMBER} and get medical care even if they seem to recover quickly — complications from drowning can appear hours later.`
+      ]
+    },
+    doNot: {
+      en: [
+        "Don't become a second victim — most rescuer deaths happen trying to physically swim out to someone without training or a flotation aid",
+        "Don't delay CPR to try to empty water from the lungs first"
+      ]
+    }
+  },
+  {
+    id: 'heartattack',
+    critical: true,
+    icon: 'heart',
+    label: { en: 'Possible heart attack' },
+    subtitle: { en: 'Chest pain, still conscious' },
+    signs: {
+      en: [
+        'Pain, pressure, squeezing, or heaviness in the centre of the chest lasting more than a few minutes, or that goes away and comes back',
+        'Pain spreading to the arm, jaw, back, neck, or stomach',
+        'Shortness of breath, sweating, nausea, or light-headedness',
+        'Note: signs can be subtler in women — unexplained fatigue, nausea, or shortness of breath without obvious chest pain'
+      ]
+    },
+    steps: {
+      en: [
+        `Call ${EMERGENCY_NUMBER} immediately — do not wait to see if it passes.`,
+        'Help them into a comfortable position, usually sitting, and loosen any tight clothing.',
+        'If they have been prescribed heart medication (such as a spray or tablet for chest pain), help them take it.',
+        'Stay with them, keep them calm and still, and keep talking to them so you can notice any change.',
+        'If they lose responsiveness and stop breathing normally, begin CPR right away.'
+      ]
+    },
+    doNot: {
+      en: [
+        "Don't let them walk around, drive themselves, or wait it out at home",
+        "Don't leave them alone, even to look for medication — send someone else if possible"
+      ]
+    }
+  }
+];
+
+// A short, always-relevant safety reminder shown in the app footer/about
+// panel — paraphrased from universal-precautions guidance.
+const SAFETY_NOTE = {
+  en: 'Protect yourself first: use gloves if you have them, avoid direct contact with someone else\'s blood or body fluids where possible, and wash your hands as soon as you can afterward.'
+};
+
+const UI_STRINGS = {
+  en: {
+    appName: 'First Response',
+    tagline: "Tap what you see. We'll walk you through it.",
+    homeHeading: "What's happening?",
+    callNow: `Call ${EMERGENCY_NUMBER} now`,
+    readAloud: 'Read steps aloud',
+    stopReading: 'Stop reading',
+    back: 'Back',
+    signsHeading: 'Signs to look for',
+    stepsHeading: 'What to do',
+    doNotHeading: 'Do not',
+    criticalBadge: 'Time-critical',
+    installPrompt: 'Add this app to your home screen so it works with no signal.',
+    installAction: 'Add to home screen',
+    installDismiss: 'Not now',
+    offlineReady: 'Saved for offline use',
+    offlineSaving: 'Saving for offline use…',
+    textSize: 'Text size',
+    footerAbout: 'About & safety note',
+    disclaimer: `This app supports — but does not replace — calling ${EMERGENCY_NUMBER} and getting professional medical care. It is not a substitute for certified first-aid training.`
+  }
+};
+
+/*
+ * LANG_NOTE — read before adding another language
+ * -----------------------------------------------------------------------
+ * The structure above (label / subtitle / signs / steps / doNot / extra,
+ * plus UI_STRINGS) is already keyed by language code so a new language is
+ * just a new key, e.g. `hi` for Hindi, next to `en` in every object.
+ *
+ * Intentionally not pre-filled here: getting emergency medical instructions
+ * WRONG in translation is worse than not translating them at all (e.g. a
+ * mistranslated dosage, direction, or "do not" could cause real harm).
+ * Before turning on a second language, have the exact translated steps
+ * reviewed by a bilingual medical professional or a certified first-aid
+ * trainer — not just a fluent speaker — and test the speech-synthesis
+ * voice for that language on real devices, since coverage varies a lot
+ * by phone/OS (see the voice section in app.js and the README).
+ */
