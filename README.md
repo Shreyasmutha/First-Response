@@ -18,7 +18,7 @@ clinician review the wording.
 
 ---
 
-## Try it locally
+## Try it online
 
 No build step — it's plain HTML/CSS/JS.  Access it at this website:
 https://shreyasmutha.github.io/First-Response/
