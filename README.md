@@ -20,12 +20,8 @@ clinician review the wording.
 
 ## Try it locally
 
-No build step — it's plain HTML/CSS/JS. From this folder:
-
-```bash
-python3 -m http.server 8080
-# open http://localhost:8080
-```
+No build step — it's plain HTML/CSS/JS.  Access it at this website:
+https://shreyasmutha.github.io/First-Response/
 
 Service workers and "Add to home screen" both require either `localhost`
 or real HTTPS — that's a browser security rule, not something this app
