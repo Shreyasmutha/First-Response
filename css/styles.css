@@ -1,19 +1,3 @@
-/* =========================================================================
-   First Response — stylesheet
-   -------------------------------------------------------------------------
-   Design intent: this is read in a panic, often outdoors, often on a
-   cheap or cracked screen, sometimes one-handed. So the visual language
-   borrows from safety/rescue signage rather than a typical app: heavy
-   weight, high contrast, a reserved hazard-stripe treatment for the one
-   truly urgent action (calling for help), and no motion that could
-   distract from the task.
-
-   No external fonts or icon libraries are loaded — everything here is
-   system fonts + hand-drawn SVG icons, so the very first paint doesn't
-   wait on a network request. That's a deliberate trade for an app whose
-   whole premise is "works with a bad or no connection".
-   ========================================================================= */
-
 :root {
   --ink: #14171a;
   --ink-soft: #3a4147;
@@ -30,7 +14,7 @@
   --green-dark: #0b5940;
   --green-bg: #e7f5f0;
 
-  --amber: #b3760a;
+  --amber: #8a5a06;
   --amber-bg: #fff4e0;
   --amber-border: #f0c674;
 
@@ -42,7 +26,7 @@
   --shadow-sm: 0 1px 2px rgba(20, 23, 26, 0.08);
   --shadow-md: 0 6px 20px rgba(20, 23, 26, 0.12);
 
-  font-size: calc(16px * var(--scale));
+  font-size: calc(100% * var(--scale));
 }
 
 * {
@@ -81,12 +65,10 @@ button {
 a {
   color: inherit;
 }
-
 img, svg {
   display: block;
   max-width: 100%;
 }
-
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -95,9 +77,6 @@ img, svg {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-
-/* Visible, generous focus ring everywhere — this app is used one-handed
-   and sometimes with assistive tech, so focus must never be invisible. */
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
@@ -120,15 +99,12 @@ img, svg {
   flex-direction: column;
   position: relative;
 }
-
-/* -------------------------------------------------------------------- */
-/* Utility bar                                                          */
-/* -------------------------------------------------------------------- */
 .utility-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.6rem 0.9rem;
+  padding: max(0.6rem, env(safe-area-inset-top)) max(0.9rem, env(safe-area-inset-right))
+     0.6rem max(0.9rem, env(safe-area-inset-left));
   border-bottom: 1px solid var(--border);
   gap: 0.5rem;
 }
@@ -168,8 +144,8 @@ img, svg {
   border: 1.5px solid var(--border);
   background: var(--paper);
   border-radius: var(--radius-sm);
-  min-width: 40px;
-  min-height: 40px;
+  min-width: 44px;
+  min-height: 44px;
   display: grid;
   place-items: center;
   font-size: 0.75rem;
@@ -194,10 +170,12 @@ img, svg {
   position: sticky;
   top: 0;
   z-index: 20;
-  padding: 0.6rem 0.9rem;
+  padding: max(0.6rem, env(safe-area-inset-top)) max(0.9rem, env(safe-area-inset-right))
+           0.6rem max(0.9rem, env(safe-area-inset-left));
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 0.6rem;
   background: var(--green-dark);
   color: white;
@@ -228,7 +206,8 @@ img, svg {
   min-height: 48px;
   box-shadow: var(--shadow-sm);
   text-decoration: none;
-  white-space: nowrap;
+  white-space: normal;
+  max-width: 100%;
 }
 
 .hazard-strip .call-btn svg {
@@ -265,12 +244,31 @@ main {
 .home-tagline {
   color: var(--slate);
   font-size: 0.95rem;
-  margin-bottom: 1.1rem;
+  margin-bottom: 0.6rem;
+      }
+  .home-disclaimer {
+     font-size: 0.82rem;
+     line-height: 1.45;
+     font-weight: 700;
+     color: var(--ink-soft);
+     background: var(--amber-bg);
+     border: 1.5px solid var(--amber-border);
+     border-radius: var(--radius-sm);
+     padding: 0.6rem 0.7rem;
+     margin-bottom: 1.1rem;
 }
-
+.noscript-msg {
+         padding: 1rem;
+          font: 600 1rem/1.5 system-ui, sans-serif;
+        }
+       
+       body.modal-open {
+         overflow: hidden;
+       }
 .symptom-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   gap: 0.7rem;
 }
 
@@ -285,6 +283,7 @@ main {
   border-radius: var(--radius);
   padding: 0.85rem 0.8rem;
   min-height: 128px;
+  min-width: 0;
   box-shadow: var(--shadow-sm);
 }
 
@@ -321,12 +320,14 @@ main {
   font-weight: 800;
   font-size: 1rem;
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .symptom-card .card-sub {
   font-size: 0.8rem;
   color: var(--slate);
   line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .critical-tag {
@@ -354,6 +355,7 @@ main {
   font-weight: 700;
   font-size: 0.9rem;
   padding: 0.4rem 0;
+  min-height: 44px;
   margin-bottom: 0.6rem;
 }
 
@@ -554,7 +556,7 @@ section.block {
 /* -------------------------------------------------------------------- */
 .app-footer {
   border-top: 1px solid var(--border);
-  padding: 0.9rem;
+  padding: 0.9rem max(0.9rem, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -596,16 +598,13 @@ section.block {
   text-decoration: underline;
 }
 
-/* -------------------------------------------------------------------- */
-/* Install banner                                                       */
-/* -------------------------------------------------------------------- */
 .install-banner {
   position: sticky;
   bottom: 0;
   z-index: 30;
   background: var(--ink);
   color: white;
-  padding: 0.8rem 0.9rem;
+  padding: 1.2rem 1.1rem max(0.8rem, env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
   gap: 0.7rem;
@@ -663,7 +662,7 @@ section.block {
   width: 100%;
   max-width: 640px;
   border-radius: 18px 18px 0 0;
-  padding: 1.2rem 1.1rem 1.6rem;
+  padding: 1.2rem 1.1rem max(1.6rem, env(safe-area-inset-bottom));
   max-height: 80vh;
   overflow-y: auto;
 }
