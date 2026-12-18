@@ -12,7 +12,7 @@
  * -----------------------------------------------------------------------
  */
 
-const CACHE_NAME = 'first-response-v1';
+const CACHE_NAME = 'first-response-v1.0.1';
 
 const APP_SHELL = [
   './',
@@ -30,13 +30,22 @@ self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
       return cache.addAll(APP_SHELL);
+      return Promise.allSettled(
+        APP_SHELL.map(function (url) {
+          return cache.add(new Request(url, { cache: 'reload' }));
+          })
+      );
     })
   );
   self.skipWaiting();
 });
 
-self.addEventListener('activate', function (event) {
-  event.waitUntil(
+.filter(function (name) {
+  return name.indexOf(CACHE_PREFIX) === 0 && name !== CACHE_NAME;
+  })
+.map(function (name) {
+  return caches.delete(name);
+  })
     caches.keys().then(function (names) {
       return Promise.all(
         names
