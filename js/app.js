@@ -41,15 +41,22 @@
   // ---------------------------------------------------------------------
   // App state
   // ---------------------------------------------------------------------
+  const SCALE_STEPS = [1, 1.15, 1.3];
+
+  // A stored language is only honoured if it still exists in UI_STRINGS, and a
+  // stored scale is clamped — otherwise a stale value (or a hand-edited
+  // localStorage) leaves every lookup falling through, or sets --scale to
+  // "undefined" and silently kills all font sizing.
+  const storedLang = storage.get('fr_lang', 'en');
+  const storedScale = parseInt(storage.get('fr_scale', '0'), 10) || 0;
+
   const state = {
-    lang: storage.get('fr_lang', 'en'),
-    scaleStep: parseInt(storage.get('fr_scale', '0'), 10) || 0, // 0,1,2
+    lang: Object.prototype.hasOwnProperty.call(UI_STRINGS, storedLang) ? storedLang : 'en',
+    scaleStep: Math.min(SCALE_STEPS.length - 1, Math.max(0, storedScale)),
     view: 'home',
     categoryId: null,
     speaking: false
   };
-
-  const SCALE_STEPS = [1, 1.15, 1.3];
 
   function t(field) {
     // field is an object keyed by lang, e.g. { en: '...' }
@@ -61,6 +68,30 @@
     const dict = UI_STRINGS[state.lang] || UI_STRINGS.en;
     return dict[key] || UI_STRINGS.en[key] || '';
   }
+
+  // Everything below is interpolated into innerHTML. Content lives in data.js
+  // today, so this is belt-and-braces — but the documented way to grow this app
+  // is for someone else to edit that file, and this is the line that stops a
+  // stray "<" in a translation from becoming markup.
+  const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function esc(value) {
+    return String(value === null || value === undefined ? '' : value)
+      .replace(/[&<>"']/g, function (c) { return HTML_ESCAPES[c]; });
+  }
+
+  // Speech and scroll animations have to honour the same preference the
+  // stylesheet does, or the "no motion" promise only ever covers CSS.
+  const reducedMotion = window.matchMedia
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : { matches: false };
+
+  // speechSynthesis needs a full BCP-47 tag. A bare "hi" falls back to the
+  // default voice and reads the text in the wrong language entirely.
+  const SPEECH_LANG = {
+    en: 'en-IN', hi: 'hi-IN', bn: 'bn-IN', mr: 'mr-IN', gu: 'gu-IN',
+    ta: 'ta-IN', te: 'te-IN', kn: 'kn-IN', ml: 'ml-IN', pa: 'pa-IN',
+    or: 'or-IN', as: 'as-IN', ur: 'ur-IN', ne: 'ne-NP'
+  };
 
   // ---------------------------------------------------------------------
   // Hand-authored icon set — plain SVG path data, no icon font/library.
@@ -96,19 +127,6 @@
     );
   }
 
-  const CATEGORY_ICON = {
-    unresponsive: 'heartPulse',
-    choking: 'blocked',
-    bleeding: 'droplet',
-    burns: 'flame',
-    fracture: 'bone',
-    snakebite: 'snake',
-    sting: 'bug',
-    poisoning: 'alertTriangle',
-    drowning: 'waves',
-    heartattack: 'heart'
-  };
-
   // ---------------------------------------------------------------------
   // DOM refs
   // ---------------------------------------------------------------------
@@ -118,10 +136,12 @@
     scaleBtn: document.getElementById('scale-btn'),
     aboutBtn: document.getElementById('about-btn'),
     aboutModal: document.getElementById('about-modal'),
+    aboutTitle: document.getElementById('about-title'),
     aboutClose: document.getElementById('about-close'),
     statusDot: document.getElementById('status-dot'),
     statusText: document.getElementById('status-text'),
     installBanner: document.getElementById('install-banner'),
+    installText: document.getElementById('install-text'),
     installBtn: document.getElementById('install-btn'),
     installDismiss: document.getElementById('install-dismiss')
   };
@@ -130,36 +150,46 @@
   // Rendering
   // ---------------------------------------------------------------------
   function renderHazardStrip() {
-    const critical = state.view === 'detail' && getCurrentCategory() && getCurrentCategory().critical;
-    el.hazardStrip.classList.toggle('is-critical', !!critical);
+    const cat = state.view === 'detail' ? getCurrentCategory() : null;
+    const critical = !!(cat && cat.critical);
+    el.hazardStrip.classList.toggle('is-critical', critical);
     el.hazardStrip.innerHTML =
       '<span class="strip-label">' +
-      (critical ? ui('criticalBadge') + ' — ' : '') +
-      'In an emergency</span>' +
-      '<a class="call-btn" href="tel:' + EMERGENCY_NUMBER + '">' +
-      ICON('phone') + '<span>' + ui('callNow') + '</span></a>';
+      (critical ? esc(ui('criticalBadge')) + ' — ' : '') +
+      esc(ui('inAnEmergency')) + '</span>' +
+      '<a class="call-btn" href="tel:' + esc(EMERGENCY_NUMBER) + '">' +
+      ICON('phone') + '<span>' + esc(ui('callNow')) + '</span></a>';
   }
 
   function getCurrentCategory() {
     return CATEGORIES.find(function (c) { return c.id === state.categoryId; });
   }
 
+  // Moving focus to the new screen's heading is what tells a screen-reader user
+  // the view changed. Replacing a whole subtree inside an aria-live region is
+  // not: it either announces everything at once or announces nothing.
+  function focusHeading() {
+    const heading = el.main.querySelector('h1');
+    if (heading) heading.focus({ preventScroll: true });
+  }
+
   function renderHome() {
     stopSpeaking();
     const cards = CATEGORIES.map(function (cat) {
       return (
-        '<button class="symptom-card' + (cat.critical ? ' is-critical' : '') + '" data-nav="' + cat.id + '">' +
-        '<span class="icon-wrap">' + ICON(CATEGORY_ICON[cat.id]) + '</span>' +
-        (cat.critical ? '<span class="critical-tag">' + ui('criticalBadge') + '</span>' : '') +
-        '<span class="card-label">' + t(cat.label) + '</span>' +
-        '<span class="card-sub">' + t(cat.subtitle) + '</span>' +
+        '<button class="symptom-card' + (cat.critical ? ' is-critical' : '') + '" data-nav="' + esc(cat.id) + '">' +
+        '<span class="icon-wrap">' + ICON(cat.icon) + '</span>' +
+        (cat.critical ? '<span class="critical-tag">' + esc(ui('criticalBadge')) + '</span>' : '') +
+        '<span class="card-label">' + esc(t(cat.label)) + '</span>' +
+        '<span class="card-sub">' + esc(t(cat.subtitle)) + '</span>' +
         '</button>'
       );
     }).join('');
 
     el.main.innerHTML =
-      '<h1 class="home-heading">' + ui('homeHeading') + '</h1>' +
-      '<p class="home-tagline">' + ui('tagline') + '</p>' +
+      '<h1 class="home-heading" tabindex="-1">' + esc(ui('homeHeading')) + '</h1>' +
+      '<p class="home-tagline">' + esc(ui('tagline')) + '</p>' +
+      '<p class="home-disclaimer">' + esc(ui('homeDisclaimer')) + '</p>' +
       '<div class="symptom-grid">' + cards + '</div>';
 
     el.main.querySelectorAll('[data-nav]').forEach(function (btn) {
@@ -169,48 +199,49 @@
     });
 
     document.title = ui('appName');
+    focusHeading();
   }
 
   function renderDetail(cat) {
-    const signs = t(cat.signs).map(function (s) { return '<li>' + s + '</li>'; }).join('');
+    const signs = t(cat.signs).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
     const steps = t(cat.steps).map(function (s, i) {
       return (
         '<li class="step-item" data-step="' + i + '">' +
         '<span class="step-num">' + (i + 1) + '</span>' +
-        '<span class="step-text">' + s + '</span>' +
+        '<span class="step-text">' + esc(s) + '</span>' +
         '</li>'
       );
     }).join('');
-    const doNots = t(cat.doNot).map(function (s) { return '<li>' + s + '</li>'; }).join('');
+    const doNots = t(cat.doNot).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
     const extraData = cat.extra ? (cat.extra[state.lang] || cat.extra.en) : null;
     const extra = extraData ?
       '<section class="block extra-box">' +
-      '<h2 class="block-heading">' + extraData.heading + '</h2>' +
-      '<p>' + extraData.text + '</p>' +
+      '<h2 class="block-heading">' + esc(extraData.heading) + '</h2>' +
+      '<p>' + esc(extraData.text) + '</p>' +
       '</section>' : '';
 
     el.main.innerHTML =
-      '<button class="back-btn" id="back-btn">' + ICON('chevronLeft') + '<span>' + ui('back') + '</span></button>' +
+      '<button class="back-btn" id="back-btn" type="button">' + ICON('chevronLeft') + '<span>' + esc(ui('back')) + '</span></button>' +
       '<header class="detail-header">' +
-      (cat.critical ? '<span class="critical-tag">' + ui('criticalBadge') + '</span>' : '') +
-      '<h1 class="detail-title">' + t(cat.label) + '</h1>' +
-      '<p class="detail-sub">' + t(cat.subtitle) + '</p>' +
+      (cat.critical ? '<span class="critical-tag">' + esc(ui('criticalBadge')) + '</span>' : '') +
+      '<h1 class="detail-title" tabindex="-1">' + esc(t(cat.label)) + '</h1>' +
+      '<p class="detail-sub">' + esc(t(cat.subtitle)) + '</p>' +
       '</header>' +
       '<div class="action-row">' +
-      '<a class="btn btn-call" href="tel:' + EMERGENCY_NUMBER + '">' + ICON('phone') + '<span>' + ui('callNow') + '</span></a>' +
-      '<button class="btn btn-voice" id="voice-btn">' + ICON('volume') + '<span>' + ui('readAloud') + '</span></button>' +
+      '<a class="btn btn-call" href="tel:' + esc(EMERGENCY_NUMBER) + '">' + ICON('phone') + '<span>' + esc(ui('callNow')) + '</span></a>' +
+      '<button class="btn btn-voice" id="voice-btn" type="button">' + ICON('volume') + '<span>' + esc(ui('readAloud')) + '</span></button>' +
       '</div>' +
       '<section class="block">' +
-      '<h2 class="block-heading">' + ui('signsHeading') + '</h2>' +
+      '<h2 class="block-heading">' + esc(ui('signsHeading')) + '</h2>' +
       '<ul class="signs-list">' + signs + '</ul>' +
       '</section>' +
       '<section class="block">' +
-      '<h2 class="block-heading">' + ui('stepsHeading') + '</h2>' +
+      '<h2 class="block-heading">' + esc(ui('stepsHeading')) + '</h2>' +
       '<ol class="steps-list">' + steps + '</ol>' +
       '</section>' +
       (extra ? extra : '') +
       '<section class="block donot-box">' +
-      '<h2 class="block-heading">' + ui('doNotHeading') + '</h2>' +
+      '<h2 class="block-heading">' + esc(ui('doNotHeading')) + '</h2>' +
       '<ul>' + doNots + '</ul>' +
       '</section>';
 
@@ -222,6 +253,7 @@
     });
 
     document.title = t(cat.label) + ' — ' + ui('appName');
+    focusHeading();
   }
 
   function render() {
@@ -309,11 +341,14 @@
       const node = document.querySelector('.step-item[data-step="' + item.stepIndex + '"]');
       if (node) {
         node.classList.add('is-speaking');
-        node.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        node.scrollIntoView({
+          block: 'center',
+          behavior: reducedMotion.matches ? 'auto' : 'smooth'
+        });
       }
     }
     const utter = new SpeechSynthesisUtterance(item.text);
-    utter.lang = state.lang === 'en' ? 'en-IN' : state.lang;
+    utter.lang = SPEECH_LANG[state.lang] || 'en-IN';
     utter.rate = 0.95;
     utter.onend = function () {
       queuePos += 1;
@@ -335,9 +370,14 @@
       stopSpeaking();
       return;
     }
-    utteranceQueue = [{ text: t(cat.label) }];
+    utteranceQueue = [{ text: t(cat.label) }, { text: ui('signsHeading') }];
     t(cat.signs).forEach(function (s) { utteranceQueue.push({ text: s }); });
-    t(cat.steps).forEach(function (s, i) { utteranceQueue.push({ text: s, stepIndex: i }); });
+    utteranceQueue.push({ text: ui('stepsHeading') });
+    t(cat.steps).forEach(function (s, i) {
+      // Say the number out loud: hands-free, if you miss a sentence you have no
+      // other way of knowing which step you are on.
+      utteranceQueue.push({ text: ui('stepSpoken') + ' ' + (i + 1) + '. ' + s, stepIndex: i });
+    });
     t(cat.doNot).forEach(function (s) { utteranceQueue.push({ text: ui('doNotHeading') + ': ' + s }); });
     queuePos = 0;
     state.speaking = true;
@@ -354,7 +394,26 @@
   // ---------------------------------------------------------------------
   function applyScale() {
     document.documentElement.style.setProperty('--scale', SCALE_STEPS[state.scaleStep]);
+    const pct = Math.round(SCALE_STEPS[state.scaleStep] * 100) + '%';
     el.scaleBtn.setAttribute('aria-pressed', state.scaleStep > 0 ? 'true' : 'false');
+    // "Pressed / not pressed" never told anyone what size they are on.
+    el.scaleBtn.setAttribute('aria-label', ui('textSize') + ': ' + pct);
+    el.scaleBtn.title = ui('textSize') + ': ' + pct;
+  }
+
+  // The shell strings are hardcoded in index.html so the first paint is instant;
+  // copy the active language over them at boot, or a second language reaches the
+  // content and never reaches the chrome.
+  function applyStaticStrings() {
+    document.documentElement.lang = state.lang;
+    el.hazardStrip.setAttribute('aria-label', ui('emergencyRegion'));
+    el.installText.textContent = ui('installPrompt');
+    el.installBtn.textContent = ui('installAction');
+    el.installDismiss.textContent = ui('installDismiss');
+    el.aboutTitle.textContent = ui('aboutTitle');
+    el.aboutClose.textContent = ui('close');
+    el.aboutBtn.setAttribute('aria-label', ui('footerAbout'));
+    el.aboutBtn.title = ui('footerAbout');
   }
   el.scaleBtn.addEventListener('click', function () {
     state.scaleStep = (state.scaleStep + 1) % SCALE_STEPS.length;
@@ -365,15 +424,56 @@
   // ---------------------------------------------------------------------
   // About / safety-note modal
   // ---------------------------------------------------------------------
-  function openAbout() {
-    document.getElementById('about-body').innerHTML =
-      '<p><strong>' + ui('disclaimer') + '</strong></p>' +
-      '<p>' + (SAFETY_NOTE[state.lang] || SAFETY_NOTE.en) + '</p>';
-    el.aboutModal.hidden = false;
+  let lastFocused = null;
+
+  // aria-modal="true" is a promise that nothing outside the dialog is
+  // reachable. Inerting the siblings, trapping Tab, moving focus in on open and
+  // back out on close is what makes that promise true.
+  function setBackgroundInert(on) {
+    const shell = document.querySelectorAll('.app-shell > *');
+    Array.prototype.forEach.call(shell, function (node) {
+      if (node === el.aboutModal) return;
+      if (on) node.setAttribute('inert', ''); else node.removeAttribute('inert');
+    });
   }
+
+  function onModalKeydown(e) {
+    if (e.key === 'Escape') { e.preventDefault(); closeAbout(); return; }
+    if (e.key !== 'Tab') return;
+    const focusables = el.aboutModal.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault(); last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault(); first.focus();
+    }
+  }
+
+  function openAbout() {
+    lastFocused = document.activeElement;
+    document.getElementById('about-body').innerHTML =
+      '<p><strong>' + esc(ui('disclaimer')) + '</strong></p>' +
+      '<p>' + esc(SAFETY_NOTE[state.lang] || SAFETY_NOTE.en) + '</p>';
+    el.aboutModal.hidden = false;
+    document.body.classList.add('modal-open');
+    setBackgroundInert(true);
+    el.aboutClose.focus();
+    document.addEventListener('keydown', onModalKeydown);
+  }
+
   function closeAbout() {
     el.aboutModal.hidden = true;
+    document.body.classList.remove('modal-open');
+    setBackgroundInert(false);
+    document.removeEventListener('keydown', onModalKeydown);
+    if (lastFocused && document.contains(lastFocused)) lastFocused.focus();
+    lastFocused = null;
   }
+
   el.aboutBtn.addEventListener('click', openAbout);
   el.aboutClose.addEventListener('click', closeAbout);
   el.aboutModal.addEventListener('click', function (e) {
@@ -389,7 +489,7 @@
   }
 
   if ('serviceWorker' in navigator) {
-    setStatus(false, 'Saving for offline use…');
+    setStatus(false, ui('offlineSaving'));
     window.addEventListener('load', function () {
       navigator.serviceWorker
         .register('./sw.js')
@@ -408,14 +508,14 @@
           });
         })
         .catch(function () {
-          setStatus(false, 'Offline mode unavailable in this browser');
+          setStatus(false, ui('offlineUnavailable'));
         });
       navigator.serviceWorker.addEventListener('controllerchange', function () {
         setStatus(true, ui('offlineReady'));
       });
     });
   } else {
-    setStatus(false, 'Offline mode not supported in this browser');
+    setStatus(false, ui('offlineNotSupported'));
   }
 
   // ---------------------------------------------------------------------
@@ -452,6 +552,7 @@
   // ---------------------------------------------------------------------
   // Boot
   // ---------------------------------------------------------------------
+  applyStaticStrings();
   applyScale();
   handleHashChange();
 })();
