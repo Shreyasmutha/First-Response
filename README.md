@@ -104,7 +104,7 @@ Everything is one object in the `CATEGORIES` array in `js/data.js`:
 {
   id: 'burns',
   critical: false,          // true = red hazard-stripe treatment
-  icon: 'flame',            // must match a key in CATEGORY_ICON in app.js
+  icon: 'flame',            // must match a key in ICON_PATHS in app.js
   label:    { en: 'Burns' },
   subtitle: { en: 'Heat, chemical, or scald injury' },
   signs:    { en: [ '...' ] },
