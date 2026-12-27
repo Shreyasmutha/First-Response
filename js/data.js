@@ -19,11 +19,20 @@
 // India-wide single emergency number. Change/extend per-state if needed.
 const EMERGENCY_NUMBER = '108';
 
+/*
+ * `critical: true` means one thing and only one thing: the first instruction
+ * on this card is to call emergency services, before anything else. It drives
+ * the red card border and the "Call first" badge on the home grid. Cards where
+ * calling is conditional on what you actually see (a large burn, a suspected
+ * neck injury, trouble breathing after a sting) stay `false` — the step itself
+ * carries the condition. If a flag ever stops matching that rule, the badge
+ * stops meaning anything, so the definition lives next to the data.
+ */
 const CATEGORIES = [
   {
     id: 'unresponsive',
     critical: true,
-    icon: 'heart-pulse',
+    icon: 'heartPulse',
     label: {
       en: 'Not breathing / unresponsive'
     },
@@ -58,7 +67,7 @@ const CATEGORIES = [
   {
     id: 'choking',
     critical: true,
-    icon: 'airway',
+    icon: 'blocked',
     label: { en: 'Choking' },
     subtitle: { en: "Can't breathe, speak, or cough" },
     signs: {
@@ -246,7 +255,7 @@ const CATEGORIES = [
   {
     id: 'poisoning',
     critical: true,
-    icon: 'skull',
+    icon: 'alertTriangle',
     label: { en: 'Poisoning' },
     subtitle: { en: 'Swallowed, inhaled, or absorbed poison' },
     signs: {
@@ -354,7 +363,7 @@ const UI_STRINGS = {
     signsHeading: 'Signs to look for',
     stepsHeading: 'What to do',
     doNotHeading: 'Do not',
-    criticalBadge: 'Time-critical',
+    criticalBadge: 'Call first',
     installPrompt: 'Add this app to your home screen so it works with no signal.',
     installAction: 'Add to home screen',
     installDismiss: 'Not now',
@@ -362,6 +371,14 @@ const UI_STRINGS = {
     offlineSaving: 'Saving for offline use…',
     textSize: 'Text size',
     footerAbout: 'About & safety note',
+    aboutTitle: 'About & safety note',
+    close: 'Close',
+    inAnEmergency: 'In an emergency',
+    stepSpoken: 'Step',
+    emergencyRegion: 'Emergency contact',
+    homeDisclaimer: 'Call 108 for an ambulance. This guide supports — it does not replace — calling emergency services and getting trained medical help.',
+    offlineUnavailable: 'Offline mode unavailable in this browser',
+    offlineNotSupported: 'Offline mode not supported in this browser',
     disclaimer: `This app supports — but does not replace — calling ${EMERGENCY_NUMBER} and getting professional medical care. It is not a substitute for certified first-aid training.`
   }
 };
