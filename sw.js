@@ -12,7 +12,8 @@
  * -----------------------------------------------------------------------
  */
 
-const CACHE_NAME = 'first-response-v1.0.1';
+const CACHE_PREFIX = 'first-response-';
+const CACHE_NAME = CACHE_PREFIX + 'v2';
 
 const APP_SHELL = [
   './',
@@ -29,28 +30,34 @@ const APP_SHELL = [
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
-      return cache.addAll(APP_SHELL);
+      // Deliberately not cache.addAll(): that is all-or-nothing, so one dropped
+      // request on a weak connection leaves the app with nothing cached at all —
+      // which is exactly the situation this app exists for. Partial success is
+      // worth far more than atomic failure.
       return Promise.allSettled(
         APP_SHELL.map(function (url) {
           return cache.add(new Request(url, { cache: 'reload' }));
-          })
+        })
       );
     })
   );
   self.skipWaiting();
 });
 
-.filter(function (name) {
-  return name.indexOf(CACHE_PREFIX) === 0 && name !== CACHE_NAME;
-  })
-.map(function (name) {
-  return caches.delete(name);
-  })
+self.addEventListener('activate', function (event) {
+  event.waitUntil(
     caches.keys().then(function (names) {
       return Promise.all(
         names
-          .filter(function (name) { return name !== CACHE_NAME; })
-          .map(function (name) { return caches.delete(name); })
+          // Caches are namespaced per ORIGIN, not per path. On a shared host like
+          // *.github.io, deleting "every cache that isn't mine" wipes other
+          // projects' offline data on the same account. Only touch our own.
+          .filter(function (name) {
+            return name.indexOf(CACHE_PREFIX) === 0 && name !== CACHE_NAME;
+          })
+          .map(function (name) {
+            return caches.delete(name);
+          })
       );
     })
   );
@@ -69,7 +76,9 @@ self.addEventListener('fetch', function (event) {
     caches.match(event.request).then(function (cached) {
       const networkFetch = fetch(event.request)
         .then(function (response) {
-          if (response && response.status === 200) {
+          // Only same-origin 200s are worth storing, so a redirect or a
+          // cache-busting query string can't grow the cache forever.
+          if (response && response.status === 200 && response.type === 'basic') {
             const clone = response.clone();
             caches.open(CACHE_NAME).then(function (cache) {
               cache.put(event.request, clone);
@@ -83,10 +92,14 @@ self.addEventListener('fetch', function (event) {
           if (event.request.mode === 'navigate') {
             return caches.match('./index.html');
           }
-          return cached;
+          return null;
         });
 
-      return cached || networkFetch;
+      return cached || networkFetch.then(function (response) {
+        // respondWith() must always receive a Response. Returning undefined
+        // here throws inside the worker instead of failing cleanly.
+        return response || new Response('', { status: 504, statusText: 'Gateway Timeout' });
+      });
     })
   );
 });
