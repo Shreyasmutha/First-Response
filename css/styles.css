@@ -26,6 +26,8 @@
   --shadow-sm: 0 1px 2px rgba(20, 23, 26, 0.08);
   --shadow-md: 0 6px 20px rgba(20, 23, 26, 0.12);
 
+  /* A percentage, not 16px, so the user's own default text size is the
+     baseline we scale from instead of being thrown away. */
   font-size: calc(100% * var(--scale));
 }
 
@@ -65,10 +67,12 @@ button {
 a {
   color: inherit;
 }
+
 img, svg {
   display: block;
   max-width: 100%;
 }
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -77,6 +81,9 @@ img, svg {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* Visible, generous focus ring everywhere — this app is used one-handed
+   and sometimes with assistive tech, so focus must never be invisible. */
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
@@ -99,12 +106,16 @@ img, svg {
   flex-direction: column;
   position: relative;
 }
+
+/* -------------------------------------------------------------------- */
+/* Utility bar                                                          */
+/* -------------------------------------------------------------------- */
 .utility-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: max(0.6rem, env(safe-area-inset-top)) max(0.9rem, env(safe-area-inset-right))
-     0.6rem max(0.9rem, env(safe-area-inset-left));
+    0.6rem max(0.9rem, env(safe-area-inset-left));
   border-bottom: 1px solid var(--border);
   gap: 0.5rem;
 }
@@ -171,7 +182,7 @@ img, svg {
   top: 0;
   z-index: 20;
   padding: max(0.6rem, env(safe-area-inset-top)) max(0.9rem, env(safe-area-inset-right))
-           0.6rem max(0.9rem, env(safe-area-inset-left));
+    0.6rem max(0.9rem, env(safe-area-inset-left));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -245,29 +256,35 @@ main {
   color: var(--slate);
   font-size: 0.95rem;
   margin-bottom: 0.6rem;
-      }
-  .home-disclaimer {
-     font-size: 0.82rem;
-     line-height: 1.45;
-     font-weight: 700;
-     color: var(--ink-soft);
-     background: var(--amber-bg);
-     border: 1.5px solid var(--amber-border);
-     border-radius: var(--radius-sm);
-     padding: 0.6rem 0.7rem;
-     margin-bottom: 1.1rem;
 }
+
+/* The safety framing belongs on the screen everyone sees first, not only
+   behind the small "i" button. */
+.home-disclaimer {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  font-weight: 700;
+  color: var(--ink-soft);
+  background: var(--amber-bg);
+  border: 1.5px solid var(--amber-border);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.7rem;
+  margin-bottom: 1.1rem;
+}
+
 .noscript-msg {
-         padding: 1rem;
-          font: 600 1rem/1.5 system-ui, sans-serif;
-        }
-       
-       body.modal-open {
-         overflow: hidden;
-       }
+  padding: 1rem;
+  font: 600 1rem/1.5 system-ui, sans-serif;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
 .symptom-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* min() stops a track from demanding more width than the screen has once the
+     text scale is turned up; auto-fit drops to one column on its own. */
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   gap: 0.7rem;
 }
@@ -556,7 +573,7 @@ section.block {
 /* -------------------------------------------------------------------- */
 .app-footer {
   border-top: 1px solid var(--border);
-  padding: 0.9rem max(0.9rem, env(safe-area-inset-bottom));
+  padding: 0.9rem 0.9rem max(0.9rem, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -598,13 +615,16 @@ section.block {
   text-decoration: underline;
 }
 
+/* -------------------------------------------------------------------- */
+/* Install banner                                                       */
+/* -------------------------------------------------------------------- */
 .install-banner {
   position: sticky;
   bottom: 0;
   z-index: 30;
   background: var(--ink);
   color: white;
-  padding: 1.2rem 1.1rem max(0.8rem, env(safe-area-inset-bottom));
+  padding: 0.8rem 0.9rem max(0.8rem, env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
   gap: 0.7rem;
@@ -688,12 +708,6 @@ section.block {
   padding: 0.55rem 1.1rem;
   font-weight: 800;
   font-size: 0.85rem;
-}
-
-@media (min-width: 520px) {
-  .symptom-grid {
-    grid-template-columns: 1fr 1fr;
-  }
 }
 
 @media (min-width: 640px) {
