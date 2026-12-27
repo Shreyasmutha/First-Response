@@ -1,0 +1,25 @@
+name: checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      # Catches the class of bug that "add a card, change nothing else" invites:
+      # a missing field, an icon that doesn't exist, a language the UI supports
+      # but the card doesn't, or a ui('key') that was renamed.
+      - name: Validate first-aid data
+        run: node scripts/validate-data.js
+
+      - name: Syntax check
+        run: |
+          for f in js/app.js js/data.js sw.js scripts/validate-data.js; do
+            node --check "$f"
+          done
