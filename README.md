@@ -105,6 +105,7 @@ Everything is one object in the `CATEGORIES` array in `js/data.js`:
   id: 'burns',
   critical: false,          // true = red hazard-stripe treatment
   icon: 'flame',            // must match a key in ICON_PATHS in app.js
+  sources: [ 'IFRC 2025, p288–290' ],  // the guideline page the wording follows
   label:    { en: 'Burns' },
   subtitle: { en: 'Heat, chemical, or scald injury' },
   signs:    { en: [ '...' ] },
