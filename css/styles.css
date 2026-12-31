@@ -699,6 +699,34 @@ section.block {
   color: var(--ink-soft);
 }
 
+.about-heading {
+  font-size: 0.95rem;
+  font-weight: 900;
+  margin-bottom: 0.4rem;
+}
+
+.about-meta {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--slate);
+  margin-bottom: 0.7rem;
+}
+
+.sources-list {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--slate);
+  margin-bottom: 0.9rem;
+}
+
+.sources-list li {
+  margin-bottom: 0.3rem;
+}
+
+.sources-list strong {
+  color: var(--ink-soft);
+}
+
 .modal-close {
   display: block;
   margin-left: auto;
