@@ -79,6 +79,12 @@
       .replace(/[&<>"']/g, function (c) { return HTML_ESCAPES[c]; });
   }
 
+  // "2026-12-28" reads as 28 Dec 2026, in the reader's own locale.
+  function formatDate(iso) {
+    const d = new Date(iso + 'T00:00:00');
+    return isNaN(d) ? iso : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
   // Speech and scroll animations have to honour the same preference the
   // stylesheet does, or the "no motion" promise only ever covers CSS.
   const reducedMotion = window.matchMedia
@@ -114,7 +120,13 @@
     alertTriangle: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
     waves: '<path d="M2 7.5c1.5-2 3.5-2 5 0s3.5 2 5 0 3.5-2 5 0 3.5 2 5 0"/><path d="M2 13.5c1.5-2 3.5-2 5 0s3.5 2 5 0 3.5-2 5 0 3.5 2 5 0"/><path d="M2 19.5c1.5-2 3.5-2 5 0s3.5 2 5 0 3.5-2 5 0 3.5 2 5 0"/>',
     heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
-    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+    brain: '<path d="M9.5 3A3.5 3.5 0 0 0 6 6.5c0 .5.1 1 .3 1.4A3.5 3.5 0 0 0 4 11a3.5 3.5 0 0 0 1.6 2.9A3.5 3.5 0 0 0 9 19.5a3 3 0 0 0 2.5-1.3V4.3A3 3 0 0 0 9.5 3z"/><path d="M14.5 3A3.5 3.5 0 0 1 18 6.5c0 .5-.1 1-.3 1.4A3.5 3.5 0 0 1 20 11a3.5 3.5 0 0 1-1.6 2.9A3.5 3.5 0 0 1 15 19.5a3 3 0 0 1-2.5-1.3V4.3A3 3 0 0 1 14.5 3z"/>',
+    zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    lungs: '<path d="M12 4v16"/><path d="M12 9c0-2.2-1.8-4-4-4s-4 1.8-4 4v5a3 3 0 0 0 3 3h1a2 2 0 0 0 2-2V9"/><path d="M12 9c0-2.2 1.8-4 4-4s4 1.8 4 4v5a3 3 0 0 1-3 3h-1a2 2 0 0 1-2-2V9"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    head: '<circle cx="12" cy="8" r="5"/><path d="M3 21v-2a6 6 0 0 1 6-6h6a6 6 0 0 1 6 6v2"/>',
+    spine: '<path d="M12 2v20"/><path d="M8 5h8M7 9h10M8 13h8M7 17h10M8 21h8"/>'
   };
 
   function ICON(name, extraClass) {
@@ -455,9 +467,16 @@
 
   function openAbout() {
     lastFocused = document.activeElement;
+    const sources = CATEGORIES.map(function (cat) {
+      return '<li><strong>' + esc(t(cat.label)) + '</strong> — ' + esc(cat.sources.join('; ')) + '</li>';
+    }).join('');
     document.getElementById('about-body').innerHTML =
       '<p><strong>' + esc(ui('disclaimer')) + '</strong></p>' +
-      '<p>' + esc(SAFETY_NOTE[state.lang] || SAFETY_NOTE.en) + '</p>';
+      '<p>' + esc(SAFETY_NOTE[state.lang] || SAFETY_NOTE.en) + '</p>' +
+      '<h3 class="about-heading">' + esc(ui('sourcesHeading')) + '</h3>' +
+      '<p class="about-meta">' + esc(CONTENT_META.guideline) + ' · v' + esc(CONTENT_META.version) +
+      ' · ' + esc(ui('reviewedOn')) + ' ' + esc(formatDate(CONTENT_META.reviewed)) + '</p>' +
+      '<ul class="sources-list">' + sources + '</ul>';
     el.aboutModal.hidden = false;
     document.body.classList.add('modal-open');
     setBackgroundInert(true);
