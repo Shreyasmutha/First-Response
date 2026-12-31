@@ -13,7 +13,7 @@
  */
 
 const CACHE_PREFIX = 'first-response-';
-const CACHE_NAME = CACHE_PREFIX + 'v2';
+const CACHE_NAME = CACHE_PREFIX + 'v4';
 
 const APP_SHELL = [
   './',
