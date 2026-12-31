@@ -33,6 +33,7 @@ const CATEGORIES = [
     id: 'unresponsive',
     critical: true,
     icon: 'heartPulse',
+    sources: ['IFRC 2025, p152–153, p158–162, p196–198'],
     label: {
       en: 'Not breathing / unresponsive'
     },
@@ -51,15 +52,19 @@ const CATEGORIES = [
         'Make sure the area is safe, then tap their shoulders firmly and shout — check if they respond.',
         `Call ${EMERGENCY_NUMBER} now, or point at one specific bystander and tell them to call while you continue.`,
         'Tilt their head back and lift the chin to open the airway, then look, listen and feel for breathing for up to 10 seconds.',
+        'If they are breathing normally but do not wake up: roll them onto their side (recovery position), tilt the head back, and keep monitoring their breathing until help arrives.',
         'If they are not breathing normally, kneel beside their chest and start compressions: push hard and fast in the centre of the chest, about 5 cm deep, at roughly 100–120 pushes per minute.',
         'If you are trained and willing, give 2 rescue breaths after every 30 compressions. If not, keep doing compressions only, without stopping.',
-        'Keep going in cycles of 30 compressions to 2 breaths (or continuous compressions) until the person wakes up, help arrives and takes over, or you are physically unable to continue.'
+        'Ask a bystander to bring a defibrillator (AED) as soon as possible — switch it on and follow its voice prompts as soon as it arrives.',
+        'Keep going in cycles of 30 compressions to 2 breaths (or continuous compressions) until the person wakes up, help arrives and takes over, or you are physically unable to continue.',
+        'If someone else can help, swap who does the compressions every two minutes — tired arms give weaker compressions.'
       ]
     },
     doNot: {
       en: [
         "Don't stop to repeatedly search for a pulse — focus on breathing and responsiveness instead",
         "Don't stop compressions because you're worried about hurting them — broken ribs heal, but the brain cannot go long without blood flow",
+        "Don't lean on the chest between compressions — let it come back up fully each time",
         "Don't give up early — keep going until help arrives or they clearly recover"
       ]
     }
@@ -68,6 +73,7 @@ const CATEGORIES = [
     id: 'choking',
     critical: true,
     icon: 'blocked',
+    sources: ['IFRC 2025, p238–240'],
     label: { en: 'Choking' },
     subtitle: { en: "Can't breathe, speak, or cough" },
     signs: {
@@ -97,7 +103,7 @@ const CATEGORIES = [
     extra: {
       en: {
         heading: 'For a choking infant (under 1 year)',
-        text: 'Lay the infant face-down along your forearm, supporting the head, with the body angled downward. Give up to 5 firm back blows between the shoulder blades with the heel of your hand. If that doesn\'t work, turn the infant face-up (still supported on your arm) and give up to 5 chest thrusts with two fingers on the breastbone, just below the nipple line. Alternate the two. If the infant stops responding, begin infant CPR.'
+        text: 'Lay the infant face-down along your forearm, supporting the head, with the body angled downward. Give up to 5 firm back blows between the shoulder blades with the heel of your hand. If that doesn\'t work, turn the baby over and lay them on your knees, then use the two-thumbs encircling technique to give up to 5 chest thrusts on the breastbone. Alternate the two. If the infant stops responding, begin infant CPR.'
       }
     }
   },
@@ -105,6 +111,7 @@ const CATEGORIES = [
     id: 'bleeding',
     critical: true,
     icon: 'droplet',
+    sources: ['IFRC 2025, p256–257'],
     label: { en: 'Severe bleeding' },
     subtitle: { en: 'Heavy or spurting blood loss' },
     signs: {
@@ -117,18 +124,19 @@ const CATEGORIES = [
     steps: {
       en: [
         `Call ${EMERGENCY_NUMBER}, or have someone call, as soon as you can.`,
+        'Ask the person to press firmly on the wound themselves if they can — it puts pressure on faster and keeps you safer.',
+        'Help the person to lie down.',
         'If you have gloves, put them on. Expose the wound by moving or cutting clothing away.',
         'Press down firmly on the wound with a clean cloth, dressing, or even your bare hand if nothing else is available.',
         'If blood soaks through, add more layers on top — do not remove the first layer, as this restarts the bleeding.',
-        'Raise the injured area above the level of the heart if you can do so without causing more pain or injury.',
-        'Once the bleeding is under control, bandage it firmly enough to maintain pressure, but not so tight that fingers/toes beyond it turn blue or numb.',
+        'If direct pressure is not working and the wound is on an arm or leg, consider a tourniquet or haemostatic dressing if you have one — note the exact time it went on and tell emergency responders.',
         'Keep the person lying down, warm, and talking to you. Watch closely for signs of shock (pale, clammy, rapid weak pulse, confusion) until help arrives.'
       ]
     },
     doNot: {
       en: [
         "Don't remove any object that is embedded in the wound — pack dressings firmly around it instead and press either side of it",
-        "Don't use a tourniquet unless the bleeding is life-threatening, on a limb, and direct pressure has clearly failed — if you do, note the exact time it went on and tell emergency responders",
+        "Don't use a tourniquet unless direct pressure has failed on an arm or leg — if you do, note the exact time it went on and tell emergency responders",
         "Don't give the person anything to eat or drink"
       ]
     }
@@ -137,6 +145,7 @@ const CATEGORIES = [
     id: 'burns',
     critical: false,
     icon: 'flame',
+    sources: ['IFRC 2025, p288–290'],
     label: { en: 'Burns' },
     subtitle: { en: 'Heat, chemical, or scald injury' },
     signs: {
@@ -149,10 +158,10 @@ const CATEGORIES = [
     steps: {
       en: [
         'Stop the burning: move the person away from the heat source, or remove smouldering clothing. Do not pull off anything that is stuck to the skin.',
-        'Cool the burn under cool (not ice-cold) running water for a full 20 minutes.',
+        'Cool the burn under cool (not ice-cold) running water for at least 10 minutes — 20 if you can.',
         'Gently remove rings, watches, or tight clothing near the burn before it starts to swell.',
         'Cover loosely with cling film, or a clean, non-fluffy cloth, laid over the burn rather than wrapped tightly.',
-        `For large burns, deep burns, burns on the face, hands, or genitals, or any burn on a child, treat for shock (lay them down, keep them warm) and get emergency medical help — call ${EMERGENCY_NUMBER}.`
+        `For large or deep burns, burns on the face, mouth, throat, hands or genitals, any burn on a child, or a burn from chemicals, electricity or flames: lay them down, keep them warm, and call ${EMERGENCY_NUMBER}.`
       ]
     },
     doNot: {
@@ -167,6 +176,7 @@ const CATEGORIES = [
     id: 'fracture',
     critical: false,
     icon: 'bone',
+    sources: ['IFRC 2025, p301–302'],
     label: { en: 'Broken bone' },
     subtitle: { en: 'Suspected fracture or dislocation' },
     signs: {
@@ -199,6 +209,7 @@ const CATEGORIES = [
     id: 'snakebite',
     critical: true,
     icon: 'snake',
+    sources: ['IFRC 2025, p340–342'],
     label: { en: 'Snake bite' },
     subtitle: { en: 'Bitten by a snake' },
     signs: {
@@ -211,17 +222,18 @@ const CATEGORIES = [
     steps: {
       en: [
         'Keep the person as calm and still as possible — moving speeds up how fast venom spreads through the body.',
+        'Help them lie down in a comfortable position and ask them to move as little as possible.',
         'Remove rings, watches, or tight clothing near the bite before swelling starts.',
-        'Wrap the bitten limb firmly with a bandage, the way you would for a sprain, starting at the fingers/toes and winding upward, then splint it so it cannot move.',
-        'Keep the bitten limb lower than the level of the heart, and keep the person still.',
-        `Get to a hospital immediately — call ${EMERGENCY_NUMBER}. If it is safe to do so from a distance, note the snake's colour and pattern to describe to responders, but never chase or handle it.`
+        'Mark the bite site and note the time of the bite, so responders can track any changes.',
+        `Get to a hospital immediately — call ${EMERGENCY_NUMBER}. If it is safe to do so from a distance, note the snake's colour and pattern to describe to responders, but never chase or handle it.`,
+        'If you are far from help and the limb must be carried: immobilise it with a non-elastic bandage or a piece of clothing, but do not wrap it tightly.'
       ]
     },
     doNot: {
       en: [
         "Don't cut the wound or try to suck out the venom",
-        "Don't apply ice or a tight tourniquet",
-        "Don't give the person food, alcohol, or caffeine"
+        "Don't apply ice, a cold compress, or a tight tourniquet",
+        "Don't rub the bite or give the person food, alcohol, or caffeine"
       ]
     }
   },
@@ -229,6 +241,7 @@ const CATEGORIES = [
     id: 'sting',
     critical: false,
     icon: 'bug',
+    sources: ['IFRC 2025, p326–328, p376–378'],
     label: { en: 'Insect bite or sting' },
     subtitle: { en: 'Bee, wasp, ant, tick, or similar' },
     signs: {
@@ -242,7 +255,7 @@ const CATEGORIES = [
         'If a stinger is visible, scrape it out sideways with a card or fingernail — do not squeeze it, which can push more venom in.',
         'For an attached tick, grip it close to the skin with fine tweezers and pull straight out slowly and steadily, then clean the area.',
         'Wash the area with soap and water, then apply a cold pack to reduce pain and swelling.',
-        `Watch closely for the next hour for any sign of a severe allergic reaction. If breathing becomes difficult, or the face/tongue swells, call ${EMERGENCY_NUMBER} immediately — this can become life-threatening within minutes.`
+        `Watch closely for the next hour for any sign of a severe allergic reaction. If the face, lips or tongue swell, or breathing becomes difficult: call ${EMERGENCY_NUMBER}, help them lie down (let them sit up if breathing is difficult), and use an epinephrine autoinjector in the outer thigh if they have one — this can become life-threatening within minutes.`
       ]
     },
     doNot: {
@@ -256,6 +269,7 @@ const CATEGORIES = [
     id: 'poisoning',
     critical: true,
     icon: 'alertTriangle',
+    sources: ['IFRC 2025, p346–348'],
     label: { en: 'Poisoning' },
     subtitle: { en: 'Swallowed, inhaled, or absorbed poison' },
     signs: {
@@ -271,14 +285,15 @@ const CATEGORIES = [
         "Check the area is safe before you approach — don't put yourself at risk from fumes or spilled chemicals.",
         'Try to work out what was taken, roughly how much, and when. Keep any container or packaging to show responders.',
         `Call ${EMERGENCY_NUMBER} or a poison helpline right away and describe what happened.`,
-        'If the person is unresponsive but breathing normally, place them on their side (recovery position) so they cannot choke if they vomit.',
+        'Help the person into a comfortable position on their left side if possible, and monitor their breathing and level of response.',
+        'If they are unresponsive but breathing normally, place them on their side (recovery position) so they cannot choke if they vomit.',
         'If they are not breathing, start CPR.',
-        'Only give sips of water or milk, or try to make them vomit, if emergency responders specifically tell you to on the call.'
+        'Gather any bottles, packages, or containers with labels to give to responders.'
       ]
     },
     doNot: {
       en: [
-        "Don't make the person vomit unless you are told to by emergency services — some poisons cause more damage coming back up",
+        "Don't make the person vomit — this can damage their throat and cause more harm",
         "Don't give anything by mouth to someone who is drowsy or unresponsive"
       ]
     }
@@ -287,6 +302,7 @@ const CATEGORIES = [
     id: 'drowning',
     critical: true,
     icon: 'waves',
+    sources: ['IFRC 2025, p215–216'],
     label: { en: 'Drowning' },
     subtitle: { en: 'Pulled from water, not breathing normally' },
     signs: {
@@ -300,7 +316,7 @@ const CATEGORIES = [
       en: [
         "Only go into the water yourself if it's safe — reach with a pole, throw a rope or something that floats, rather than swimming out, wherever possible.",
         'Once out of the water, check if they are responsive and breathing normally.',
-        'If they are not breathing, start CPR immediately — this comes before trying to drain water from the lungs.',
+        'If they are not breathing, start CPR immediately — this comes before trying to drain water from the lungs. If you are trained and willing, give 2 rescue breaths after every 30 compressions; rescue breaths are especially valuable in drowning.',
         'If they are breathing, place them on their side in the recovery position in case they vomit water.',
         'Remove wet clothing and cover them with something warm and dry to prevent hypothermia.',
         `Call ${EMERGENCY_NUMBER} and get medical care even if they seem to recover quickly — complications from drowning can appear hours later.`
@@ -317,6 +333,7 @@ const CATEGORIES = [
     id: 'heartattack',
     critical: true,
     icon: 'heart',
+    sources: ['IFRC 2025, p358–360'],
     label: { en: 'Possible heart attack' },
     subtitle: { en: 'Chest pain, still conscious' },
     signs: {
@@ -330,20 +347,226 @@ const CATEGORIES = [
     steps: {
       en: [
         `Call ${EMERGENCY_NUMBER} immediately — do not wait to see if it passes.`,
-        'Help them into a comfortable position, usually sitting, and loosen any tight clothing.',
-        'If they have been prescribed heart medication (such as a spray or tablet for chest pain), help them take it.',
-        'Stay with them, keep them calm and still, and keep talking to them so you can notice any change.',
+        'Help them sit down in a comfortable position and take their medication if they have been prescribed it.',
+        'If a heart attack is suspected, suggest they chew 150–500 mg of aspirin (acetylsalicylic acid) — unless they are allergic to it, have a bleeding disorder, or have already taken it.',
+        'Ask a bystander to bring a defibrillator (AED) if one is available.',
+        'Reassure them, keep them calm and still, and keep talking to them so you can notice any change.',
         'If they lose responsiveness and stop breathing normally, begin CPR right away.'
       ]
     },
     doNot: {
       en: [
         "Don't let them walk around, drive themselves, or wait it out at home",
+        "Don't give aspirin if they are allergic to it, have a bleeding disorder, or have already taken it",
         "Don't leave them alone, even to look for medication — send someone else if possible"
       ]
     }
+  },
+  {
+    id: 'stroke',
+    critical: true,
+    icon: 'brain',
+    sources: ['IFRC 2025, p366–368'],
+    label: { en: 'Stroke' },
+    subtitle: { en: 'Face drooping, arm weakness, slurred speech' },
+    signs: {
+      en: [
+        'Face drooping on one side, or a lopsided smile',
+        'Sudden weakness or numbness in one arm or leg',
+        'Slurred or confused speech, or trouble understanding',
+        'Sudden severe headache, dizziness, loss of balance, or blurred vision'
+      ]
+    },
+    steps: {
+      en: [
+        'Check for the signs: face drooping, arm weakness, speech difficulty. If any one is present, treat it as a stroke.',
+        `Call ${EMERGENCY_NUMBER} immediately and note the time the symptoms started — this matters for treatment.`,
+        'Help the person into the most comfortable position, and support them if they are at risk of falling.',
+        'Monitor their breathing and keep talking to them to reassure them.',
+        'If they become unresponsive, open the airway and check their breathing — see the "Not breathing / unresponsive" card.'
+      ]
+    },
+    doNot: {
+      en: [
+        "Don't wait to see if the symptoms pass — call for help immediately",
+        "Don't give them anything to eat or drink",
+        "Don't let them drive themselves to hospital"
+      ]
+    }
+  },
+  {
+    id: 'seizure',
+    critical: false,
+    icon: 'zap',
+    sources: ['IFRC 2025, p396–397'],
+    label: { en: 'Seizure' },
+    subtitle: { en: 'Fit, shaking, or sudden collapse' },
+    signs: {
+      en: [
+        'Sudden collapse with jerking or stiffening of the body',
+        'Loss of consciousness, confusion, or staring blankly',
+        'Drooling, noisy breathing, or loss of bladder control',
+        'Sleepiness and confusion afterwards'
+      ]
+    },
+    steps: {
+      en: [
+        'Move nearby objects that could hurt them, and keep other people back.',
+        'Place something soft (a cushion or folded sweater) under their head, remove glasses, and loosen anything tight around the neck.',
+        'Do not restrain them — let the seizure run its course.',
+        'When the shaking stops, place them on their side in the recovery position and stay with them until they are fully awake.',
+        `Call ${EMERGENCY_NUMBER} if: it is their first seizure, it lasts more than 5 minutes, they have another one, they are injured, they do not wake up, they are pregnant or diabetic, or it happens in water.`,
+        'Note the time the seizure started and how long it lasted.'
+      ]
+    },
+    doNot: {
+      en: [
+        "Don't put anything in their mouth — not a spoon, not your fingers",
+        "Don't hold them down or try to stop the shaking",
+        "Don't give them food or drink until they are fully awake"
+      ]
+    }
+  },
+  {
+    id: 'anaphylaxis',
+    critical: true,
+    icon: 'lungs',
+    sources: ['IFRC 2025, p376–378'],
+    label: { en: 'Severe allergic reaction' },
+    subtitle: { en: 'Swelling, trouble breathing, collapse' },
+    signs: {
+      en: [
+        'Swelling of the face, lips, tongue, or throat',
+        'Difficulty breathing, wheezing, or a hoarse voice',
+        'Widespread rash or hives, flushing, or itching',
+        'Dizziness, fainting, vomiting, or a feeling of doom'
+      ]
+    },
+    steps: {
+      en: [
+        `Call ${EMERGENCY_NUMBER} immediately — this can become life-threatening within minutes.`,
+        'Help them lie down. If breathing is difficult, let them sit up instead.',
+        'If they have an epinephrine autoinjector, help them use it — the best place is the middle of the outer thigh. It can go through thin clothing.',
+        'Note the time of the injection. If there is no improvement after 5 minutes, use a second autoinjector if one is available.',
+        'Keep them still and monitor their breathing. If they become unresponsive and stop breathing normally, begin CPR.'
+      ]
+    },
+    doNot: {
+      en: [
+        "Don't let them stand up or walk around — this can make it worse",
+        "Don't give anything by mouth if they are having trouble breathing",
+        "Don't wait to see if it gets better — use the autoinjector and call for help"
+      ]
+    }
+  },
+  {
+    id: 'heatstroke',
+    critical: true,
+    icon: 'sun',
+    sources: ['IFRC 2025, p446–448'],
+    label: { en: 'Heat stroke' },
+    subtitle: { en: 'Hot, confused, or collapsed after heat' },
+    signs: {
+      en: [
+        'Hot skin, and a very high body temperature',
+        'Confusion, aggression, drowsiness, or unusual behaviour',
+        'Rapid pulse, headache, nausea, or vomiting',
+        'Collapse or unresponsiveness'
+      ]
+    },
+    steps: {
+      en: [
+        'Stop all activity and move them to a cool place.',
+        'Remove excess clothing and start cooling immediately — immerse them in cold water if possible, or apply ice packs to the neck, groin, and armpits, and fan them.',
+        `Call ${EMERGENCY_NUMBER} — heat stroke is life-threatening.`,
+        'If they are conscious and not vomiting, give them water, a sports drink, or cold tea with sugar.',
+        'Keep cooling until help arrives, and monitor their breathing and level of response.',
+        'If they become unresponsive, check their breathing and be ready to start CPR.'
+      ]
+    },
+    doNot: {
+      en: [
+        "Don't give fluids to someone who is drowsy or unconscious",
+        "Don't leave them in the heat or in the sun",
+        "Don't give them alcohol"
+      ]
+    }
+  },
+  {
+    id: 'headinjury',
+    critical: false,
+    icon: 'head',
+    sources: ['IFRC 2025, p312–314'],
+    label: { en: 'Head injury' },
+    subtitle: { en: 'Blow to the head, concussion' },
+    signs: {
+      en: [
+        'Headache, dizziness, nausea, or repeated vomiting',
+        'Confusion, memory loss, or a blank stare',
+        'Drowsiness, unequal pupils, or a seizure',
+        'Clear fluid or blood from the nose or ear'
+      ]
+    },
+    steps: {
+      en: [
+        'Stop the activity and help them rest in a quiet place.',
+        'Watch for signs of concussion and any change in their level of response or breathing.',
+        `If the injury is severe — they are confused, drowsy, vomiting repeatedly, or have fluid from the nose or ear — call ${EMERGENCY_NUMBER} and keep their head and neck still.`,
+        'Keep monitoring them until help arrives. Symptoms can appear hours or days later.'
+      ]
+    },
+    doNot: {
+      en: [
+        "Don't let them return to sport or activity the same day",
+        "Don't leave them alone for the first few hours",
+        "Don't give them alcohol or anything that could mask the symptoms"
+      ]
+    }
+  },
+  {
+    id: 'spinalinjury',
+    critical: true,
+    icon: 'spine',
+    sources: ['IFRC 2025, p307–309'],
+    label: { en: 'Spinal injury' },
+    subtitle: { en: 'Suspected neck or back injury' },
+    signs: {
+      en: [
+        'Pain in the neck or back after a fall or crash',
+        'Tingling, numbness, or weakness in the arms or legs',
+        'Loss of bladder or bowel control',
+        'A head injury, or an injury that could have bent the neck or back'
+      ]
+    },
+    steps: {
+      en: [
+        'If they are awake and alert, reassure them and ask them to stay as still as possible.',
+        'If they are a child, confused, or not following instructions, gently support their head so the neck and spine do not move.',
+        `Call ${EMERGENCY_NUMBER} and wait for trained help.`,
+        'Keep handling to a minimum, and watch their breathing and level of response.',
+        'Keep them warm — maintain a normal body temperature.',
+        'If they must be moved (for example, there is immediate danger), it takes at least two people, with one keeping the head in line with the spine.'
+      ]
+    },
+    doNot: {
+      en: [
+        "Don't move the person unless they are in immediate danger",
+        "Don't twist or bend the neck or back",
+        "Don't remove a helmet unless you have to, to open the airway"
+      ]
+    }
   }
+
 ];
+
+// Shown in the About panel: what the content is based on and when it was last
+// checked against it. Bump `version` whenever a card's wording changes, and
+// `reviewed` when someone has checked it against the guideline again.
+const CONTENT_META = {
+  guideline: 'IFRC International First Aid, Resuscitation and Education Guidelines 2025',
+  version: '1.1.0',
+  reviewed: '2026-12-28'
+};
 
 // A short, always-relevant safety reminder shown in the app footer/about
 // panel — paraphrased from universal-precautions guidance.
@@ -379,6 +602,8 @@ const UI_STRINGS = {
     homeDisclaimer: 'Call 108 for an ambulance. This guide supports — it does not replace — calling emergency services and getting trained medical help.',
     offlineUnavailable: 'Offline mode unavailable in this browser',
     offlineNotSupported: 'Offline mode not supported in this browser',
+    sourcesHeading: 'Where this comes from',
+    reviewedOn: 'Reviewed',
     disclaimer: `This app supports — but does not replace — calling ${EMERGENCY_NUMBER} and getting professional medical care. It is not a substitute for certified first-aid training.`
   }
 };
