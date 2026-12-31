@@ -26,8 +26,8 @@ const appSrc = read('js/app.js');
 
 // data.js is plain top-level `const` declarations with no imports, so this is a
 // safe, dependency-free way to get at them without adding a build step.
-const { CATEGORIES, UI_STRINGS, EMERGENCY_NUMBER } = new Function(
-  dataSrc + '\nreturn { CATEGORIES, UI_STRINGS, EMERGENCY_NUMBER };'
+const { CATEGORIES, UI_STRINGS, EMERGENCY_NUMBER, CONTENT_META } = new Function(
+  dataSrc + '\nreturn { CATEGORIES, UI_STRINGS, EMERGENCY_NUMBER, CONTENT_META };'
 )();
 
 const ICON_KEYS = [...appSrc.matchAll(/^ {4}(\w+):\s*'<(?:path|polygon|polyline|rect|circle|line|ellipse)/gm)]
@@ -61,6 +61,10 @@ for (const cat of CATEGORIES) {
 
   if (typeof cat.critical !== 'boolean') errors.push(`${at}: critical must be true or false`);
 
+  if (!Array.isArray(cat.sources) || !cat.sources.length) {
+    errors.push(`${at}: no sources — add the guideline page the wording came from`);
+  }
+
   if (!cat.icon) errors.push(`${at}: no icon`);
   else if (!ICON_KEYS.includes(cat.icon)) {
     errors.push(`${at}: icon '${cat.icon}' has no path in ICON_PATHS (app.js). Known: ${ICON_KEYS.join(', ')}`);
@@ -91,6 +95,11 @@ for (const lang of LANGS) {
   if (!new RegExp(`${lang}:`).test(read('js/data.js').split('const SAFETY_NOTE')[1] || '')) {
     errors.push(`SAFETY_NOTE.${lang} is missing`);
   }
+}
+
+// ---- the content must say what it is based on -----------------------------
+if (!CONTENT_META || !CONTENT_META.guideline || !CONTENT_META.version || !CONTENT_META.reviewed) {
+  errors.push('CONTENT_META is missing guideline, version or reviewed');
 }
 
 // ---- report ---------------------------------------------------------------
